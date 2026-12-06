@@ -6,7 +6,7 @@
       <p><strong>Email:</strong> {{ auth.user.email }}</p>
       <p><strong>User ID:</strong> {{ auth.user.id }}</p>
       <RouterLink :to="`/users/${auth.user.id}`" class="btn btn-primary me-2">Edit details</RouterLink>
-      <RouterLink :to="`/users/${auth.user.id}/activities`" class="btn btn-outline-primary">My activities</RouterLink>
+      <RouterLink to="/activities" class="btn btn-outline-primary">My activities</RouterLink>
     </div>
   </div>
 </template>
