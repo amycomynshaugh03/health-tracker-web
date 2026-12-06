@@ -11,13 +11,7 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <ul class="navbar-nav me-auto" v-if="auth.isLoggedIn">
             <li class="nav-item">
-              <RouterLink class="nav-link" to="/users">Users</RouterLink>
-            </li>
-            <li class="nav-item">
-              <RouterLink class="nav-link" to="/activities">Activities</RouterLink>
-            </li>
-            <li class="nav-item">
-              <RouterLink class="nav-link" to="/search">Search</RouterLink>
+              <RouterLink class="nav-link" to="/activities">My activities</RouterLink>
             </li>
           </ul>
           <ul class="navbar-nav ms-auto">
