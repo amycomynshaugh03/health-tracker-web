@@ -13,6 +13,9 @@
             <li class="nav-item">
               <RouterLink class="nav-link" to="/activities">My activities</RouterLink>
             </li>
+            <li class="nav-item">
+              <RouterLink class="nav-link" to="/goals">My goals</RouterLink>
+            </li>
           </ul>
           <ul class="navbar-nav ms-auto">
             <template v-if="auth.isLoggedIn">
