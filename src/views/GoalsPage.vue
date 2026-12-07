@@ -12,7 +12,7 @@
       <form @submit.prevent="saveGoal" class="row g-2">
         <div class="col-md-4">
           <label class="form-label">Title</label>
-          <input class="form-control" v-model="form.title" placeholder="e.g. Run 300 minutes"/>
+          <input class="form-control" v-model="form.title" maxlength="100" placeholder="e.g. Run 300 minutes"/>
         </div>
         <div class="col-md-2">
           <label class="form-label">Measure</label>
