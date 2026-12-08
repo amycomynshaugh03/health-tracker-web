@@ -8,6 +8,7 @@ import LoginPage from '../views/LoginPage.vue'
 import RegisterPage from '../views/RegisterPage.vue'
 import MyProfile from '../views/MyProfile.vue'
 import GoalsPage from '../views/GoalsPage.vue'
+import BadgesPage from '../views/BadgesPage.vue'
 
 const routes = [
     { path: '/login', component: LoginPage, meta: { public: true } },
@@ -18,6 +19,7 @@ const routes = [
     { path: '/activities', component: ActivityOverview },
     { path: '/activities/:id', component: ActivityProfile },
     { path: '/goals', component: GoalsPage },
+    { path: '/badges', component: BadgesPage },
     { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 

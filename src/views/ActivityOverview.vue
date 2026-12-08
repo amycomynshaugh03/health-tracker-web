@@ -61,6 +61,7 @@
 
 <script>
 import api from '../api'
+import { streak } from '../streak'
 
 const emptyForm = () => ({ description: '', duration: null, calories: null, started: '' })
 
@@ -92,13 +93,17 @@ export default {
             this.activities.push(res.data)
             this.form = emptyForm()
             this.showForm = false
+            streak.refresh()
           })
           .catch(err => this.error = err.response?.data?.error || 'Could not save the activity')
     },
     deleteActivity(activity, index) {
       if (confirm(`Delete "${activity.description}"?`)) {
         api.delete(`/api/activities/${activity.id}`)
-            .then(() => this.activities.splice(index, 1))
+            .then(() => {
+              this.activities.splice(index, 1)
+              streak.refresh()
+            })
             .catch(() => alert('Could not delete the activity'))
       }
     }

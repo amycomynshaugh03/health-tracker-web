@@ -16,9 +16,18 @@
             <li class="nav-item">
               <RouterLink class="nav-link" to="/goals">My goals</RouterLink>
             </li>
+            <li class="nav-item">
+              <RouterLink class="nav-link" to="/badges">Badges</RouterLink>
+            </li>
           </ul>
           <ul class="navbar-nav ms-auto">
             <template v-if="auth.isLoggedIn">
+              <li class="nav-item">
+                <RouterLink class="nav-link streak-counter" :class="{ 'not-today': !streak.activeToday }" to="/badges"
+                            :title="streak.activeToday ? 'You have been active today' : 'Log an activity today to keep your streak'">
+                  🔥 {{ streak.current }}
+                </RouterLink>
+              </li>
               <li class="nav-item">
                 <RouterLink class="nav-link" to="/profile">
                   <i class="fas fa-user me-1"></i>{{ auth.user ? auth.user.name : 'My profile' }}
@@ -50,15 +59,25 @@
 
 <script>
 import { auth } from './auth'
+import { streak } from './streak'
 
 export default {
   name: 'App',
   data: () => ({
-    auth
+    auth,
+    streak
   }),
+  created() {
+    this.$router.afterEach(() => {
+      if (auth.isLoggedIn) {
+        streak.refresh()
+      }
+    })
+  },
   methods: {
     logout() {
       this.auth.logout()
+      this.streak.reset()
       this.$router.push('/login')
     }
   }
@@ -68,5 +87,13 @@ export default {
 <style>
 .navbar {
   background-color: #e3f2fd;
+}
+
+.streak-counter {
+  font-weight: 600;
+}
+
+.streak-counter.not-today {
+  opacity: 0.6;
 }
 </style>
