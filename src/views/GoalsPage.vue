@@ -72,13 +72,31 @@
               </button>
             </div>
           </div>
-          <p class="card-text mb-1">
+          <p class="card-text mb-2">
             <span class="badge bg-secondary me-2">{{ measures[goal.measure] }}</span>
-            Target: <strong>{{ goal.target }}</strong> {{ units[goal.measure] }}
+            <span v-if="progress[goal.id]" class="badge" :class="statusInfo[progress[goal.id].status].badge">
+              {{ statusInfo[progress[goal.id].status].label }}
+            </span>
           </p>
-          <p class="card-text text-muted small mb-0">
+          <p class="card-text text-muted small mb-2">
             {{ formatDate(goal.startDate) }} to {{ formatDate(goal.endDate) }}
           </p>
+
+          <template v-if="progress[goal.id]">
+            <div class="d-flex justify-content-between small mb-1">
+              <span><strong>{{ num(progress[goal.id].current) }}</strong> / {{ num(goal.target) }} {{ units[goal.measure] }}</span>
+              <span>{{ num(progress[goal.id].percentComplete) }}%</span>
+            </div>
+            <div class="progress mb-2" role="progressbar" :aria-valuenow="progress[goal.id].percentComplete" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" :class="statusInfo[progress[goal.id].status].bar"
+                   :style="{ width: Math.min(progress[goal.id].percentComplete, 100) + '%' }"></div>
+            </div>
+            <p class="card-text small mb-0">{{ progressText(goal, progress[goal.id]) }}</p>
+            <p v-if="progress[goal.id].predictedFinish" class="card-text small mb-0"
+               :class="finishesLate(goal, progress[goal.id]) ? 'text-danger' : 'text-success'">
+              {{ predictionText(goal, progress[goal.id]) }}
+            </p>
+          </template>
         </div>
       </div>
     </div>
@@ -96,13 +114,21 @@ export default {
   name: 'GoalsPage',
   data: () => ({
     goals: [],
+    progress: {},
     tab: 'current',
     showForm: false,
     editingId: null,
     form: emptyForm(),
     error: '',
     measures: { DURATION: 'Minutes', CALORIES: 'Calories', COUNT: 'Activities' },
-    units: { DURATION: 'mins', CALORIES: 'kcal', COUNT: 'activities' }
+    units: { DURATION: 'mins', CALORIES: 'kcal', COUNT: 'activities' },
+    statusInfo: {
+      NOT_STARTED: { label: 'Not started', badge: 'bg-secondary', bar: 'bg-secondary' },
+      ON_TRACK: { label: 'On track', badge: 'bg-success', bar: 'bg-success' },
+      BEHIND: { label: 'Behind', badge: 'bg-warning text-dark', bar: 'bg-warning' },
+      COMPLETED: { label: 'Completed 🎉', badge: 'bg-primary', bar: 'bg-primary' },
+      MISSED: { label: 'Missed', badge: 'bg-danger', bar: 'bg-danger' }
+    }
   }),
   computed: {
     currentGoals() {
@@ -121,8 +147,20 @@ export default {
   methods: {
     loadGoals() {
       api.get('/api/goals')
-          .then(res => this.goals = res.data)
+          .then(res => {
+            this.goals = res.data
+            this.loadProgress()
+          })
           .catch(() => alert('Error while fetching your goals'))
+    },
+    loadProgress() {
+      Promise.all(this.goals.map(goal => api.get(`/api/goals/${goal.id}/progress`)))
+          .then(responses => {
+            const progress = {}
+            responses.forEach(res => progress[res.data.goalId] = res.data)
+            this.progress = progress
+          })
+          .catch(() => alert('Error while fetching your goal progress'))
     },
     openAdd() {
       this.editingId = null
@@ -177,6 +215,27 @@ export default {
             .then(() => this.goals = this.goals.filter(g => g.id !== goal.id))
             .catch(() => alert('Could not delete the goal'))
       }
+    },
+    num(value) {
+      if (value == null) return 0
+      return Number.isInteger(value) ? value : value.toFixed(1)
+    },
+    finishesLate(goal, p) {
+      return p.predictedFinish.slice(0, 10) > goal.endDate.slice(0, 10)
+    },
+    progressText(goal, p) {
+      const unit = this.units[goal.measure]
+      if (p.status === 'COMPLETED') return 'Target reached!'
+      if (p.status === 'MISSED') return `Ended with ${this.num(p.remaining)} ${unit} to go`
+      if (p.status === 'NOT_STARTED') return `Starts on ${this.formatDate(goal.startDate)}`
+      const days = p.daysLeft === 1 ? 'day' : 'days'
+      return `${this.num(p.remaining)} ${unit} to go · ${p.daysLeft} ${days} left · ${this.num(p.requiredPerDay)} ${unit} a day needed`
+    },
+    predictionText(goal, p) {
+      const date = this.formatDate(p.predictedFinish)
+      return this.finishesLate(goal, p)
+          ? `At this pace you'll finish on ${date}, after the end date`
+          : `At this pace you'll finish by ${date}`
     },
     formatDate(value) {
       return new Date(value.slice(0, 10) + 'T00:00:00').toLocaleDateString()
