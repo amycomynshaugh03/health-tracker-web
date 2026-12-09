@@ -93,7 +93,7 @@
             </div>
             <p class="card-text small mb-0">{{ progressText(goal, progress[goal.id]) }}</p>
             <p v-if="progress[goal.id].predictedFinish" class="card-text small mb-0"
-               :class="progress[goal.id].predictedFinish > goal.endDate.slice(0, 10) ? 'text-danger' : 'text-success'">
+               :class="finishesLate(goal, progress[goal.id]) ? 'text-danger' : 'text-success'">
               {{ predictionText(goal, progress[goal.id]) }}
             </p>
           </template>
@@ -217,7 +217,11 @@ export default {
       }
     },
     num(value) {
+      if (value == null) return 0
       return Number.isInteger(value) ? value : value.toFixed(1)
+    },
+    finishesLate(goal, p) {
+      return p.predictedFinish.slice(0, 10) > goal.endDate.slice(0, 10)
     },
     progressText(goal, p) {
       const unit = this.units[goal.measure]
@@ -229,7 +233,7 @@ export default {
     },
     predictionText(goal, p) {
       const date = this.formatDate(p.predictedFinish)
-      return p.predictedFinish > goal.endDate.slice(0, 10)
+      return this.finishesLate(goal, p)
           ? `At this pace you'll finish on ${date}, after the end date`
           : `At this pace you'll finish by ${date}`
     },
