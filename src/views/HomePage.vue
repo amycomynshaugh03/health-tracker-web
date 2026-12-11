@@ -1,45 +1,70 @@
 <template>
   <h2 class="mb-4">Hi {{ firstName }} </h2>
+
   <div class="row g-3">
-    <div class="col-md-4">
+    <div class="col-6 col-lg-3">
       <div class="card h-100">
-        <h5 class="card-header">Activities</h5>
         <div class="card-body">
-          <h3 class="card-title">{{ activities.length }}</h3>
-          <p class="card-text text-muted">logged so far</p>
+          <p class="text-muted small mb-1">Activities</p>
+          <h3 class="mb-0">{{ activities.length }}</h3>
         </div>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-6 col-lg-3">
       <div class="card h-100">
-        <h5 class="card-header">Time active</h5>
         <div class="card-body">
-          <h3 class="card-title">{{ totalMinutes }} mins</h3>
-          <p class="card-text text-muted">across all activities</p>
+          <p class="text-muted small mb-1">Time active</p>
+          <h3 class="mb-0">{{ totalMinutes }} <small class="fs-6 text-muted">mins</small></h3>
         </div>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-6 col-lg-3">
       <div class="card h-100">
-        <h5 class="card-header">Calories burned</h5>
         <div class="card-body">
-          <h3 class="card-title">{{ totalCalories }}</h3>
-          <p class="card-text text-muted">in total</p>
+          <p class="text-muted small mb-1">Calories burned</p>
+          <h3 class="mb-0">{{ totalCalories }} <small class="fs-6 text-muted">kcal</small></h3>
         </div>
       </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <RouterLink to="/badges" class="card h-100 text-decoration-none">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Current streak</p>
+          <h3 class="mb-0">🔥 {{ streak.current }} <small class="fs-6 text-muted">{{ streak.current === 1 ? 'day' : 'days' }}</small></h3>
+        </div>
+      </RouterLink>
     </div>
   </div>
-  <RouterLink to="/activities" class="btn btn-primary mt-4">View my activities</RouterLink>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-6">
+      <ActivityChart />
+    </div>
+    <div class="col-lg-6">
+      <GoalChart />
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex flex-wrap gap-2">
+    <RouterLink to="/activities" class="btn btn-primary">My activities</RouterLink>
+    <RouterLink to="/goals" class="btn btn-outline-primary">My goals</RouterLink>
+    <RouterLink to="/badges" class="btn btn-outline-primary">My badges</RouterLink>
+  </div>
 </template>
 
 <script>
 import api from '../api'
 import { auth } from '../auth'
+import { streak } from '../streak'
+import ActivityChart from '../components/ActivityChart.vue'
+import GoalChart from '../components/GoalChart.vue'
 
 export default {
   name: 'HomePage',
+  components: { ActivityChart, GoalChart },
   data: () => ({
-    activities: []
+    activities: [],
+    streak
   }),
   computed: {
     firstName() {
